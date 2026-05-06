@@ -53,8 +53,21 @@ def carregar() -> pd.DataFrame:
     return df
 
 
-def fig_html(fig) -> str:
-    return to_html(fig, full_html=False, include_plotlyjs=False)
+PLOTLY_CONFIG = {
+    "responsive": True,
+    "displayModeBar": False,
+    "scrollZoom": False,
+    "doubleClick": False,
+    "showAxisDragHandles": False,
+    "showAxisRangeEntryBoxes": False,
+    "staticPlot": False,
+}
+PLOTLY_CONFIG_MAPA = {**PLOTLY_CONFIG, "scrollZoom": True, "displayModeBar": True}
+
+
+def fig_html(fig, config=None) -> str:
+    return to_html(fig, full_html=False, include_plotlyjs=False,
+                   config=config or PLOTLY_CONFIG)
 
 
 def grafico_serie_mensal(df: pd.DataFrame) -> str:
@@ -193,7 +206,7 @@ def grafico_mapa(df: pd.DataFrame) -> str:
         margin=dict(t=60, b=20, l=20, r=20),
         legend=dict(orientation="h", y=-0.05),
     )
-    return fig_html(fig)
+    return fig_html(fig, config=PLOTLY_CONFIG_MAPA)
 
 
 def grafico_top_trechos(df: pd.DataFrame) -> str:
@@ -313,6 +326,7 @@ def render(df: pd.DataFrame) -> str:
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Relatório de Acidentes — Fernão Dias (BR-381)</title>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <style>
@@ -334,8 +348,17 @@ def render(df: pd.DataFrame) -> str:
   section h2 {{ font-size: 18px; margin: 0 0 12px; color: #1f2937; }}
   footer {{ color: #6b7280; font-size: 12px; margin: 30px 0 50px;
             text-align: center; }}
+  /* No mobile/touch, libera scroll vertical da página: gestos verticais
+     passam direto pro navegador em vez de virar pan/zoom no gráfico.
+     O mapa mantém touch-action default pra preservar pan/zoom. */
+  .js-plotly-plot, .plotly-graph-div {{ touch-action: pan-y; }}
+  .js-plotly-plot .mapboxgl-map,
+  .js-plotly-plot .maplibregl-map {{ touch-action: none; }}
   @media (max-width: 900px) {{
+    body {{ margin: 10px auto; padding: 0 12px; }}
     .kpis {{ grid-template-columns: repeat(2, 1fr); }}
+    section {{ padding: 14px 12px; }}
+    h1 {{ font-size: 22px; }}
   }}
 </style>
 </head>
