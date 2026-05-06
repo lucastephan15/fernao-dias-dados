@@ -1,0 +1,11 @@
+# Datasets brutos da PRF — não versionar (são pesados; baixar de portal.prf.gov.br/dados-abertos-acidentes)
+*.csv
+
+# Configs locais
+.claude/
+.DS_Store
+__pycache__/
+*.pyc
+
+# Arquivo gerado — usamos index.html no lugar
+relatorio_fernao_dias.html
