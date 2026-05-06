@@ -66,6 +66,13 @@ PLOTLY_CONFIG_MAPA = {**PLOTLY_CONFIG, "scrollZoom": True, "displayModeBar": Tru
 
 
 def fig_html(fig, config=None) -> str:
+    fig.update_layout(
+        autosize=True,
+        font=dict(size=11),
+        title_font_size=14,
+    )
+    fig.update_xaxes(automargin=True)
+    fig.update_yaxes(automargin=True)
     return to_html(fig, full_html=False, include_plotlyjs=False,
                    config=config or PLOTLY_CONFIG)
 
@@ -241,8 +248,8 @@ def grafico_comparativo_anual(df: pd.DataFrame) -> str:
     fig.add_bar(x=g["ano"], y=g["feridos"], name="Feridos", marker_color="#f59e0b")
     fig.add_bar(x=g["ano"], y=g["mortos"], name="Mortos", marker_color="#dc2626")
     fig.update_layout(
-        title="Comparativo anual (2026 cobre apenas Q1)",
-        xaxis_title="Ano", yaxis_title="Ocorrências",
+        title="Comparativo anual",
+        xaxis_title="Ano (2026 só inclui Q1)", yaxis_title="Ocorrências",
         barmode="group", height=380, margin=dict(t=60, b=60),
         xaxis=dict(tickmode="linear"),
     )
@@ -344,7 +351,8 @@ def render(df: pd.DataFrame) -> str:
   .kpi-valor {{ font-size: 26px; font-weight: 600; margin: 4px 0; }}
   .kpi-sub {{ color: #6b7280; font-size: 12px; }}
   section {{ background: white; padding: 18px 22px; border-radius: 10px;
-             box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 22px; }}
+             box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 22px;
+             overflow: hidden; }}
   section h2 {{ font-size: 18px; margin: 0 0 12px; color: #1f2937; }}
   footer {{ color: #6b7280; font-size: 12px; margin: 30px 0 50px;
             text-align: center; }}
@@ -355,10 +363,11 @@ def render(df: pd.DataFrame) -> str:
   .js-plotly-plot .mapboxgl-map,
   .js-plotly-plot .maplibregl-map {{ touch-action: none; }}
   @media (max-width: 900px) {{
-    body {{ margin: 10px auto; padding: 0 12px; }}
+    body {{ margin: 10px auto; padding: 0 10px; }}
     .kpis {{ grid-template-columns: repeat(2, 1fr); }}
-    section {{ padding: 14px 12px; }}
+    section {{ padding: 12px 8px; }}
     h1 {{ font-size: 22px; }}
+    .plotly-graph-div {{ min-height: 380px; }}
   }}
 </style>
 </head>
